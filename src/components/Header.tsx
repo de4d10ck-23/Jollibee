@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import axios from "axios";
 
 interface Language {
   language_name: string;
@@ -6,12 +7,25 @@ interface Language {
 }
 
 interface HeaderProps {
-  action: string; // Prop to determine if ordering has started
-  languages: Language[];
+  action: string;
 }
 
-function Header({ action, languages }: HeaderProps) {
+function Header({ action }: HeaderProps) {
   let [languageIndex, setLanguage] = useState(0);
+
+  const [languagesList, setlanguagesList] = useState<Language[]>([]);
+
+  useEffect(() => {
+    axios
+      .get("http://192.168.0.89:3000/languages_available")
+      .then((response) => {
+        setlanguagesList(response.data);
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  }, []);
+
   return (
     <>
       <div className="container-fluid background-red header">
@@ -24,10 +38,10 @@ function Header({ action, languages }: HeaderProps) {
                 data-bs-toggle="dropdown"
                 aria-expanded="false"
               >
-                {languages[languageIndex]?.language_name}
+                {languagesList[languageIndex]?.language_name}
               </button>
               <ul className="dropdown-menu">
-                {languages.map(
+                {languagesList.map(
                   (item, index) =>
                     languageIndex !== index && (
                       <li key={item.language_code}>
